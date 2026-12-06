@@ -40,6 +40,20 @@ class AssetGenerationTests(unittest.TestCase):
             font = (root / "font-8x16.psf").read_bytes()
             self.assertEqual(b"\x72\xb5\x4a\x86", font[:4])
 
+    def test_aero_wallpaper_contains_the_four_original_glass_panes(self) -> None:
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            generate(root, 0xD05)
+            with Image.open(root / "wallpaper-aero.png") as wallpaper:
+                image = wallpaper.convert("RGB")
+                red, green = image.getpixel((1450, 490)), image.getpixel((1670, 490))
+                blue, gold = image.getpixel((1450, 630)), image.getpixel((1670, 630))
+            self.assertGreater(red[0], red[1] * 1.7)
+            self.assertGreater(green[1], green[0] * 1.6)
+            self.assertGreater(blue[2], blue[0] * 2.0)
+            self.assertGreater(gold[0], gold[2] * 2.5)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # AssetForge
 
-AssetForge creates deterministic, procedural DesktopOS artwork. All artwork and glyph patterns are original generator data; the Python package is MIT licensed. Outputs include PNG and `AFRG` RGBA8888 textures, PSF2 bitmap fonts, and a SHA256 manifest.
+AssetForge creates deterministic, procedural DesktopOS artwork. The 0.2 generator refreshes the blue glass-orb wallpaper with a four-pane emblem and sweeping light accents for DesktopOS's Aero-inspired shell. All artwork and glyph patterns are original generator data; the Python package is MIT licensed. Outputs include PNG and `AFRG` RGBA8888 textures, PSF2 bitmap fonts, and a SHA256 manifest.
 
 ```sh
 python3 -m venv .venv

@@ -7,7 +7,7 @@ import random
 import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from . import __version__
 
@@ -100,18 +100,52 @@ def make_wallpaper(seed: int) -> Image.Image:
         gy = y / (height - 1)
         for x in range(width):
             t = ramp.getpixel((x, y)) / 255.0
-            glow = max(0.0, 1.0 - (((x / width - .70) ** 2 + (y / height - .32) ** 2) ** .5) * 1.7)
-            pix[x, y] = (int(9 + 14 * t + 30 * glow), int(28 + 48 * t + 88 * glow),
-                         int(65 + 75 * t + 130 * glow), 255)
-    draw = ImageDraw.Draw(image, "RGBA")
-    shift_x = rng.randint(-30, 30)
-    shift_y = rng.randint(-20, 20)
-    draw.ellipse((width * .48 + shift_x, height * .14 + shift_y,
-                  width * 1.12 + shift_x, height * 1.06 + shift_y),
-                 fill=(54, 155, 255, 25), outline=(180, 225, 255, 90), width=5)
-    draw.arc((width * .42 + shift_x, height * .08 + shift_y,
-              width * 1.16 + shift_x, height * 1.12 + shift_y), 150, 300,
-             fill=(160, 220, 255, 105), width=3)
+            glow = max(0.0, 1.0 - (((x / width - .72) ** 2 + (y / height - .42) ** 2) ** .5) * 1.55)
+            pix[x, y] = (int(8 + 12 * t + 38 * glow), int(23 + 44 * t + 102 * glow),
+                         int(58 + 70 * t + 155 * glow), 255)
+
+    # Keep the classic Windows 7 composition: deep blue field, bright orb,
+    # sweeping light ribbons, and a four pane emblem. Artwork remains original.
+    shift_x = rng.randint(-18, 18)
+    shift_y = rng.randint(-12, 12)
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    glow_draw = ImageDraw.Draw(glow)
+    orb = (1010 + shift_x, 155 + shift_y, 1880 + shift_x, 1020 + shift_y)
+    glow_draw.ellipse(orb, fill=(48, 148, 255, 105))
+    glow_draw.ellipse((1160 + shift_x, 290 + shift_y, 1720 + shift_x, 850 + shift_y),
+                      fill=(140, 214, 255, 80))
+    glow = glow.filter(ImageFilter.GaussianBlur(110))
+    image = Image.alpha_composite(image, glow)
+
+    glass = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(glass, "RGBA")
+    draw.ellipse(orb, fill=(9, 51, 115, 28), outline=(185, 229, 255, 112), width=4)
+    draw.arc((930 + shift_x, 115 + shift_y, 1930 + shift_x, 1110 + shift_y),
+             148, 295, fill=(210, 241, 255, 92), width=5)
+    draw.arc((1015 + shift_x, 190 + shift_y, 1835 + shift_x, 1010 + shift_y),
+             205, 25, fill=(97, 191, 255, 115), width=3)
+
+    # Four luminous, slightly bowed panes echo the era's desktop mark without
+    # using Microsoft's exact logo or wallpaper asset.
+    cx, cy = 1580 + shift_x, 565 + shift_y
+    panes = [
+        ([(cx - 205, cy - 139), (cx - 18, cy - 116), (cx - 30, cy - 12),
+          (cx - 224, cy - 25)], (238, 89, 62, 235)),
+        ([(cx + 2, cy - 116), (cx + 198, cy - 158), (cx + 183, cy - 26),
+          (cx - 8, cy - 11)], (106, 196, 94, 235)),
+        ([(cx - 222, cy - 8), (cx - 30, cy + 6), (cx - 43, cy + 128),
+          (cx - 207, cy + 101)], (50, 158, 237, 245)),
+        ([(cx - 8, cy + 7), (cx + 181, cy - 9), (cx + 165, cy + 116),
+          (cx - 24, cy + 132)], (246, 190, 64, 238)),
+    ]
+    for points, color in panes:
+        draw.polygon(points, fill=color)
+        draw.line(points[:2], fill=(255, 255, 255, 150), width=3)
+    draw.line((cx - 18, cy - 116, cx - 8, cy + 7), fill=(238, 249, 255, 190), width=7)
+    draw.line((cx - 224, cy - 10, cx + 181, cy - 10), fill=(238, 249, 255, 175), width=7)
+    draw.arc((cx - 235, cy - 165, cx + 215, cy + 150), 190, 345,
+             fill=(255, 255, 255, 95), width=3)
+    image = Image.alpha_composite(image, glass)
     return image
 
 
